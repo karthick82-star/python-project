@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tamil Nadu E-Commerce Fulfilment &amp; Delivery Performance Analytics</title>
+  <title>Delivery Data Analyzer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,10 +15,10 @@
     <!-- Sidebar Navigation -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-badge">TN</div>
+        <div class="brand-badge">DA</div>
         <div>
-          <h1>TN Logistics</h1>
-          <p>Fulfilment Intelligence</p>
+          <h1>Delivery Data</h1>
+          <p>Analyzer</p>
         </div>
       </div>
 
@@ -113,9 +113,9 @@
       <section class="missing-banner hidden" id="missingDatasetBanner">
         <div class="missing-banner-inner">
           <div>
-            <h3>Olist Dataset Not Loaded</h3>
+            <h3>Dataset Not Loaded</h3>
             <p>
-              No real dataset is currently loaded. Upload the 8 Olist CSV files in
+              No real dataset is currently loaded. Upload the required CSV files in
               <strong>Dataset Management</strong> to compute analytics, train ML models, and populate the dashboard.
             </p>
           </div>
@@ -219,11 +219,11 @@
 
         <div class="chart-grid-2">
           <div class="card">
-            <div class="card-header"><h3>Delivery Performance by State</h3></div>
+            <div class="card-header"><h3>Delivery Performance by District</h3></div>
             <div class="table-wrap">
               <table id="tableDeliveryState">
                 <thead>
-                  <tr><th>State</th><th>Orders</th><th>Avg Actual (d)</th><th>Avg Est (d)</th><th>Late Rate</th></tr>
+                  <tr><th>District</th><th>Orders</th><th>Avg Actual (d)</th><th>Avg Est (d)</th><th>Late Rate</th></tr>
                 </thead>
                 <tbody></tbody>
               </table>
@@ -266,7 +266,7 @@
             <div class="chart-wrap tall"><canvas id="chartShippingCategory"></canvas></div>
           </div>
           <div class="card">
-            <div class="card-header"><h3>Shipping Cost by Tamil Nadu Region</h3></div>
+            <div class="card-header"><h3>Shipping Cost by Region</h3></div>
             <div class="chart-wrap tall"><canvas id="chartShippingRegion"></canvas></div>
           </div>
         </div>
@@ -318,11 +318,11 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h3>Customer Satisfaction by State</h3></div>
+          <div class="card-header"><h3>Customer Satisfaction by District</h3></div>
           <div class="table-wrap">
             <table id="tableSatState">
               <thead>
-                <tr><th>State</th><th>Orders</th><th>Avg Review Score</th></tr>
+                <tr><th>District</th><th>Orders</th><th>Avg Review Score</th></tr>
               </thead>
               <tbody></tbody>
             </table>
@@ -344,7 +344,7 @@
           <div class="card-header table-controls">
             <h3>Seller Performance Ranking</h3>
             <div class="inline-controls">
-              <input type="text" id="sellerSearchInput" placeholder="Search seller ID, city, or state..." />
+              <input type="text" id="sellerSearchInput" placeholder="Search seller ID, city, or district..." />
               <select id="sellerSortSelect">
                 <option value="rank">Sort: Rank</option>
                 <option value="order_count">Sort: Order Volume</option>
@@ -378,19 +378,19 @@
       <section class="page-view" id="page-geography">
         <div class="chart-grid-2">
           <div class="card">
-            <div class="card-header"><h3>Best Performing States (Lowest Late Rate)</h3></div>
+            <div class="card-header"><h3>Best Performing Districts (Lowest Late Rate)</h3></div>
             <div class="table-wrap">
               <table id="tableBestStates">
-                <thead><tr><th>State</th><th>Orders</th><th>Avg Days</th><th>Late Rate</th></tr></thead>
+                <thead><tr><th>District</th><th>Orders</th><th>Avg Days</th><th>Late Rate</th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>
           </div>
           <div class="card">
-            <div class="card-header"><h3>Worst Performing States (Highest Late Rate)</h3></div>
+            <div class="card-header"><h3>Worst Performing Districts (Highest Late Rate)</h3></div>
             <div class="table-wrap">
               <table id="tableWorstStates">
-                <thead><tr><th>State</th><th>Orders</th><th>Avg Days</th><th>Late Rate</th></tr></thead>
+                <thead><tr><th>District</th><th>Orders</th><th>Avg Days</th><th>Late Rate</th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>
@@ -398,12 +398,12 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h3>State-wise Delivery Delay Rate (%) &amp; Avg Days</h3></div>
+          <div class="card-header"><h3>District-wise Delivery Delay Rate (%) &amp; Avg Days</h3></div>
           <div class="chart-wrap tall"><canvas id="chartGeoStates"></canvas></div>
         </div>
 
         <div class="card">
-          <div class="card-header"><h3>Delivery Delay Heatmap (Top States &times; Recent Months)</h3></div>
+          <div class="card-header"><h3>Delivery Delay Heatmap (Top Districts &times; Recent Months)</h3></div>
           <div class="heatmap-container" id="geoDelayHeatmap"></div>
         </div>
       </section>
@@ -525,11 +525,11 @@
         <div class="chart-grid-2">
           <div class="card">
             <div class="card-header">
-              <h3>Upload Olist CSV Datasets</h3>
-              <span class="badge-info">8 Required CSVs</span>
+              <h3>Upload Delivery CSV Datasets</h3>
+              <span class="badge-info">7 Core + 2 Optional</span>
             </div>
             <p class="muted">
-              Select or drop the Olist Brazilian E-Commerce CSV files (supports both
+              Select or drop your delivery CSV files (supports both
               <code>orders_dataset.csv</code> and <code>olist_orders_dataset.csv</code> naming).
             </p>
             <div class="upload-dropzone" id="uploadDropzone">
@@ -567,7 +567,7 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h3>Required Olist Dataset Checklist</h3></div>
+          <div class="card-header"><h3>Required Delivery Dataset Checklist</h3></div>
           <div class="table-wrap">
             <table id="tableDatasetChecklist">
               <thead>

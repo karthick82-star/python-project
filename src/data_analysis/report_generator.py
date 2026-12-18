@@ -31,11 +31,11 @@ def generate_markdown_report(
     late_impact = m4.get("late_impact", {})
 
     lines = [
-        "# E-Commerce Fulfilment & Delivery Performance Analysis Report",
+        "# Delivery Data Analyzer Report",
         f"_Generated on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}_",
         "",
         "## 1. Project Overview",
-        "End-to-end fulfilment, logistics, shipping cost, customer satisfaction, seller performance, and late-delivery risk modeling using the Olist Brazilian E-Commerce dataset.",
+        "End-to-end fulfilment, logistics, shipping cost (INR), customer satisfaction, seller performance, and late-delivery risk modeling for e-commerce operations.",
         "",
         "## 2. Dataset & Data Cleaning Summary",
         "| Table | Raw Rows | Cleaned Rows | Removed / Aggregated |",
@@ -79,11 +79,11 @@ def generate_markdown_report(
     lines.extend([
         "## 5. Business Insights & Recommendations",
         "- **Seller Dispatch SLAs:** Enforce stricter carrier handoff SLAs for sellers with high processing times and late rates.",
-        "- **Regional Carrier Diversification:** Prioritize regional fulfillment hubs or multi-carrier routing for high-delay states"
+        "- **Regional Carrier Diversification:** Prioritize regional fulfillment hubs or multi-carrier routing for high-delay districts"
         + (f" ({', '.join(s['state'] for s in worst_states[:3])})" if worst_states else "")
         + ".",
         "- **Proactive Customer Alerts:** Use the pre-delivery ML risk score to flag High-Risk orders at checkout/approval and adjust estimated delivery windows.",
-        "- **Best-Performing States:**"
+        "- **Best-Performing Districts:**"
         + (f" {', '.join(s['state'] for s in best_states[:3])}" if best_states else " N/A"),
     ])
 
@@ -118,10 +118,10 @@ def generate_pdf_report(
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 15)
     pdf.set_xy(12, 8)
-    pdf.cell(0, 8, "E-Commerce Fulfilment & Delivery Performance Report")
+    pdf.cell(0, 8, "Delivery Data Analyzer Report")
     pdf.set_font("Helvetica", "", 9)
     pdf.set_xy(12, 17)
-    pdf.cell(0, 6, f"Olist Brazilian E-Commerce Analytics | Generated {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    pdf.cell(0, 6, f"E-Commerce Logistics Analytics (INR) | Generated {datetime.now().strftime('%Y-%m-%d %H:%M')}")
 
     pdf.set_text_color(15, 23, 42)
     pdf.set_xy(12, 34)
@@ -168,9 +168,9 @@ def generate_pdf_report(
     worst = m6.get("worst_states", [])
     best = m6.get("best_states", [])
     if best:
-        bullet("Best Performing States: " + ", ".join(f"{s['state']} ({s['late_rate_pct']:.1f}% late)" for s in best[:3]))
+        bullet("Best Performing Districts: " + ", ".join(f"{s['state']} ({s['late_rate_pct']:.1f}% late)" for s in best[:3]))
     if worst:
-        bullet("Highest Delay States: " + ", ".join(f"{s['state']} ({s['late_rate_pct']:.1f}% late)" for s in worst[:3]))
+        bullet("Highest Delay Districts: " + ", ".join(f"{s['state']} ({s['late_rate_pct']:.1f}% late)" for s in worst[:3]))
     bullet("Use the pre-delivery risk classifier to proactively buffer delivery estimates and route high-risk orders to faster carriers.")
 
     pdf.output(str(path))

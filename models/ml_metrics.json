@@ -1,7 +1,7 @@
 {
-  "train_samples": 1269,
-  "test_samples": 318,
-  "late_rate_pct": 47.39,
+  "train_samples": 708,
+  "test_samples": 177,
+  "late_rate_pct": 50.85,
   "leakage_free_features": [
     "estimated_delivery_days",
     "shipping_limit_days",
@@ -27,200 +27,200 @@
   ],
   "models": {
     "Logistic Regression": {
-      "accuracy": 0.7547,
-      "precision": 0.7517,
-      "recall": 0.7219,
-      "f1_score": 0.7365,
+      "accuracy": 0.6667,
+      "precision": 0.6742,
+      "recall": 0.6667,
+      "f1_score": 0.6704,
       "confusion_matrix": [
         [
-          131,
-          36
+          58,
+          29
         ],
         [
-          42,
-          109
+          30,
+          60
         ]
       ],
       "feature_importance": [
         {
           "feature": "estimated_delivery_days",
-          "importance": 0.0937
+          "importance": 0.0918
         },
         {
-          "feature": "customer_state_MA",
-          "importance": 0.0533
-        },
-        {
-          "feature": "customer_state_BA",
-          "importance": 0.0463
-        },
-        {
-          "feature": "product_category_name_cool_stuff",
-          "importance": 0.044
-        },
-        {
-          "feature": "customer_state_RN",
-          "importance": 0.0436
-        },
-        {
-          "feature": "product_category_name_consoles_games",
-          "importance": 0.0412
-        },
-        {
-          "feature": "product_category_name_furniture_decor",
-          "importance": 0.0406
-        },
-        {
-          "feature": "product_category_name_watches_gifts",
-          "importance": 0.0348
-        },
-        {
-          "feature": "product_category_name_health_beauty",
-          "importance": 0.0328
+          "feature": "seller_state_SC",
+          "importance": 0.0477
         },
         {
           "feature": "product_category_name_sports_leisure",
-          "importance": 0.0244
+          "importance": 0.0426
         },
         {
-          "feature": "customer_state_DF",
-          "importance": 0.0237
+          "feature": "product_category_name_toys",
+          "importance": 0.0414
         },
         {
-          "feature": "product_category_name_computers_accessories",
-          "importance": 0.022
+          "feature": "product_category_name_telephony",
+          "importance": 0.0404
+        },
+        {
+          "feature": "product_category_name_watches_gifts",
+          "importance": 0.0388
+        },
+        {
+          "feature": "product_category_name_furniture_decor",
+          "importance": 0.0365
+        },
+        {
+          "feature": "customer_state_PE",
+          "importance": 0.0349
+        },
+        {
+          "feature": "customer_state_SP",
+          "importance": 0.0341
+        },
+        {
+          "feature": "seller_state_PR",
+          "importance": 0.0318
+        },
+        {
+          "feature": "product_category_name_bed_bath_table",
+          "importance": 0.0305
+        },
+        {
+          "feature": "customer_state_RN",
+          "importance": 0.0275
         }
       ]
     },
     "Decision Tree": {
-      "accuracy": 0.673,
-      "precision": 0.6643,
-      "recall": 0.6291,
-      "f1_score": 0.6463,
+      "accuracy": 0.5819,
+      "precision": 0.6053,
+      "recall": 0.5111,
+      "f1_score": 0.5542,
       "confusion_matrix": [
         [
-          119,
-          48
+          57,
+          30
         ],
         [
-          56,
-          95
+          44,
+          46
         ]
       ],
       "feature_importance": [
         {
           "feature": "estimated_delivery_days",
-          "importance": 0.4814
-        },
-        {
-          "feature": "product_volume_cm3",
-          "importance": 0.0801
+          "importance": 0.5498
         },
         {
           "feature": "total_freight",
-          "importance": 0.0713
+          "importance": 0.0901
         },
         {
-          "feature": "approval_hours",
-          "importance": 0.0653
-        },
-        {
-          "feature": "total_weight_g",
-          "importance": 0.0491
-        },
-        {
-          "feature": "purchase_dayofweek",
-          "importance": 0.0414
-        },
-        {
-          "feature": "purchase_hour",
-          "importance": 0.0407
-        },
-        {
-          "feature": "shipping_limit_days",
-          "importance": 0.0299
-        },
-        {
-          "feature": "total_price",
-          "importance": 0.0281
+          "feature": "product_volume_cm3",
+          "importance": 0.076
         },
         {
           "feature": "freight_ratio",
-          "importance": 0.0235
+          "importance": 0.0549
         },
         {
           "feature": "purchase_month",
+          "importance": 0.05
+        },
+        {
+          "feature": "total_price",
+          "importance": 0.0422
+        },
+        {
+          "feature": "purchase_dayofweek",
+          "importance": 0.0318
+        },
+        {
+          "feature": "payment_installments",
+          "importance": 0.0263
+        },
+        {
+          "feature": "total_weight_g",
+          "importance": 0.0197
+        },
+        {
+          "feature": "shipping_limit_days",
           "importance": 0.0177
         },
         {
-          "feature": "product_category_name_furniture_decor",
-          "importance": 0.0137
+          "feature": "payment_value",
+          "importance": 0.0162
+        },
+        {
+          "feature": "purchase_hour",
+          "importance": 0.0139
         }
       ]
     },
     "Random Forest": {
-      "accuracy": 0.7327,
-      "precision": 0.7538,
-      "recall": 0.649,
-      "f1_score": 0.6975,
+      "accuracy": 0.6497,
+      "precision": 0.6489,
+      "recall": 0.6778,
+      "f1_score": 0.663,
       "confusion_matrix": [
         [
-          135,
-          32
+          54,
+          33
         ],
         [
-          53,
-          98
+          29,
+          61
         ]
       ],
       "feature_importance": [
         {
           "feature": "estimated_delivery_days",
-          "importance": 0.2842
+          "importance": 0.3293
         },
         {
           "feature": "product_volume_cm3",
-          "importance": 0.0613
+          "importance": 0.0567
         },
         {
           "feature": "total_weight_g",
-          "importance": 0.0605
-        },
-        {
-          "feature": "total_price",
-          "importance": 0.0588
-        },
-        {
-          "feature": "total_freight",
-          "importance": 0.0586
+          "importance": 0.0521
         },
         {
           "feature": "payment_value",
-          "importance": 0.0569
+          "importance": 0.0506
         },
         {
           "feature": "freight_ratio",
-          "importance": 0.0564
+          "importance": 0.0506
+        },
+        {
+          "feature": "total_freight",
+          "importance": 0.0495
+        },
+        {
+          "feature": "total_price",
+          "importance": 0.0493
         },
         {
           "feature": "purchase_hour",
-          "importance": 0.0441
+          "importance": 0.0444
         },
         {
           "feature": "approval_hours",
-          "importance": 0.0424
+          "importance": 0.039
         },
         {
           "feature": "purchase_month",
-          "importance": 0.0347
+          "importance": 0.0374
         },
         {
           "feature": "payment_installments",
-          "importance": 0.0323
+          "importance": 0.033
         },
         {
           "feature": "purchase_dayofweek",
-          "importance": 0.0277
+          "importance": 0.0266
         }
       ]
     }
@@ -229,51 +229,51 @@
   "feature_importance": [
     {
       "feature": "estimated_delivery_days",
-      "importance": 0.0937
+      "importance": 0.0918
     },
     {
-      "feature": "customer_state_MA",
-      "importance": 0.0533
-    },
-    {
-      "feature": "customer_state_BA",
-      "importance": 0.0463
-    },
-    {
-      "feature": "product_category_name_cool_stuff",
-      "importance": 0.044
-    },
-    {
-      "feature": "customer_state_RN",
-      "importance": 0.0436
-    },
-    {
-      "feature": "product_category_name_consoles_games",
-      "importance": 0.0412
-    },
-    {
-      "feature": "product_category_name_furniture_decor",
-      "importance": 0.0406
-    },
-    {
-      "feature": "product_category_name_watches_gifts",
-      "importance": 0.0348
-    },
-    {
-      "feature": "product_category_name_health_beauty",
-      "importance": 0.0328
+      "feature": "seller_state_SC",
+      "importance": 0.0477
     },
     {
       "feature": "product_category_name_sports_leisure",
-      "importance": 0.0244
+      "importance": 0.0426
     },
     {
-      "feature": "customer_state_DF",
-      "importance": 0.0237
+      "feature": "product_category_name_toys",
+      "importance": 0.0414
     },
     {
-      "feature": "product_category_name_computers_accessories",
-      "importance": 0.022
+      "feature": "product_category_name_telephony",
+      "importance": 0.0404
+    },
+    {
+      "feature": "product_category_name_watches_gifts",
+      "importance": 0.0388
+    },
+    {
+      "feature": "product_category_name_furniture_decor",
+      "importance": 0.0365
+    },
+    {
+      "feature": "customer_state_PE",
+      "importance": 0.0349
+    },
+    {
+      "feature": "customer_state_SP",
+      "importance": 0.0341
+    },
+    {
+      "feature": "seller_state_PR",
+      "importance": 0.0318
+    },
+    {
+      "feature": "product_category_name_bed_bath_table",
+      "importance": 0.0305
+    },
+    {
+      "feature": "customer_state_RN",
+      "importance": 0.0275
     }
   ]
 }

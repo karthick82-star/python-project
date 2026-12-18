@@ -1,14 +1,14 @@
-/* Interactive Dashboard Controller for Olist Fulfilment & Delivery Performance */
+/* Interactive Dashboard Controller for Delivery Data Analyzer */
 
 const PAGE_META = {
-  overview: ["Overview Dashboard", "Real-time e-commerce fulfilment, logistics SLA, and predictive analytics"],
-  delivery: ["Delivery Performance", "Estimated vs. actual duration, timeliness buckets, and regional SLAs"],
-  shipping: ["Shipping Cost Analysis", "Freight spend in INR (₹) by product category, seller, and Tamil Nadu region"],
+  overview: ["Overview Dashboard", "E-commerce fulfilment, logistics SLA, and predictive analytics (INR)"],
+  delivery: ["Delivery Performance", "Estimated vs. actual duration, timeliness buckets, and district SLAs"],
+  shipping: ["Shipping Cost Analysis", "Freight spend in INR (₹) by product category, seller, and region"],
   satisfaction: ["Customer Satisfaction", "Review score distribution and statistical impact of late deliveries"],
   sellers: ["Seller Performance", "Seller-wise processing time, delay rates, and composite ranking"],
-  geography: ["Geographical Analysis", "State & city delivery performance and delay intensity heatmap"],
+  geography: ["Geographical Analysis", "District & city delivery performance and delay intensity heatmap"],
   prediction: ["Late Delivery Prediction", "Leakage-free ML model comparison and order risk estimator"],
-  dataset: ["Dataset Management", "Upload Olist CSV files, run cleaning pipeline, and inspect database status"],
+  dataset: ["Dataset Management", "Upload delivery CSV files, run cleaning pipeline, and inspect database status"],
   reports: ["Reports & Export", "Export filtered datasets, executive PDF reports, and Markdown summaries"],
 };
 
@@ -411,7 +411,7 @@ function renderModule6Geography(m6) {
     return;
   }
 
-  let html = `<table class="heatmap-table"><thead><tr><th>State</th>${hm.months.map((m) => `<th>${m}</th>`).join("")}</tr></thead><tbody>`;
+  let html = `<table class="heatmap-table"><thead><tr><th>District</th>${hm.months.map((m) => `<th>${m}</th>`).join("")}</tr></thead><tbody>`;
   hm.states.forEach((st, i) => {
     html += `<tr><td><strong>${st}</strong></td>`;
     (hm.matrix[i] || []).forEach((val) => {
@@ -476,8 +476,8 @@ function renderReportPreview(data) {
   document.getElementById("reportPreviewContent").innerHTML = `
     <p><strong>1. Overall Fulfilment:</strong> Out of <strong>${fmtNum(m1.total_orders)}</strong> orders, <strong>${m1.on_time_delivery_pct}%</strong> were delivered on time, with an average delivery duration of <strong>${m1.avg_delivery_days} days</strong> (vs. <strong>${m1.avg_estimated_days} days</strong> estimated).</p>
     <p><strong>2. Statistical Impact on Satisfaction:</strong> On-time orders average <strong>${li.on_time_avg_score}/5</strong> stars compared to <strong>${li.late_avg_score}/5</strong> for late orders (drop of <strong>${li.score_drop}</strong> stars, Mann-Whitney p-value = <code>${li.p_value}</code>).</p>
-    <p><strong>3. Regional Benchmarks:</strong> Best performing states: <strong>${best}</strong>. Highest delay states: <strong>${worst}</strong>.</p>
-    <p><strong>4. Recommendations:</strong> Enforce carrier dispatch SLAs for slow sellers, diversify regional carriers in high-delay states, and flag High-Risk orders at checkout using the pre-delivery ML classifier.</p>
+    <p><strong>3. District Benchmarks:</strong> Best performing districts: <strong>${best}</strong>. Highest delay districts: <strong>${worst}</strong>.</p>
+    <p><strong>4. Recommendations:</strong> Enforce carrier dispatch SLAs for slow sellers, diversify regional carriers in high-delay districts, and flag High-Risk orders at checkout using the pre-delivery ML classifier.</p>
   `;
 }
 
@@ -532,7 +532,7 @@ async function handlePredictionSubmit(e) {
 async function uploadSelectedFiles() {
   const feedback = document.getElementById("uploadFeedback");
   if (!selectedFiles.length) {
-    feedback.textContent = "Please select one or more Olist CSV files first.";
+    feedback.textContent = "Please select one or more delivery CSV files first.";
     return;
   }
   feedback.textContent = "Uploading CSV files...";
