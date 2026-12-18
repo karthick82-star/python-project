@@ -18,6 +18,7 @@ class DatasetSpec:
     accepted_filenames: tuple[str, ...]
     required_columns: tuple[str, ...]
     description: str
+    required: bool = True
 
 
 DATASET_SPECS: dict[str, DatasetSpec] = {
@@ -103,7 +104,8 @@ DATASET_SPECS: dict[str, DatasetSpec] = {
             "geolocation_lat",
             "geolocation_lng",
         ),
-        description="Brazilian ZIP code prefix coordinates",
+        description="Brazilian/regional ZIP code prefix coordinates (optional)",
+        required=False,
     ),
 }
 
@@ -136,12 +138,14 @@ def inspect_dataset_directory(dataset_dir: str | Path) -> dict[str, Any]:
     for key, spec in DATASET_SPECS.items():
         path = resolve_dataset_file(directory, spec)
         if path is None:
-            missing.append(key)
+            if spec.required:
+                missing.append(key)
             datasets_info.append(
                 {
                     "key": key,
                     "expected_filenames": list(spec.accepted_filenames),
                     "description": spec.description,
+                    "required": spec.required,
                     "present": False,
                     "filename": None,
                     "size_bytes": 0,
@@ -160,6 +164,7 @@ def inspect_dataset_directory(dataset_dir: str | Path) -> dict[str, Any]:
                     "key": key,
                     "expected_filenames": list(spec.accepted_filenames),
                     "description": spec.description,
+                    "required": spec.required,
                     "present": True,
                     "filename": path.name,
                     "size_bytes": size_bytes,
@@ -167,11 +172,12 @@ def inspect_dataset_directory(dataset_dir: str | Path) -> dict[str, Any]:
                 }
             )
 
+    required_total = sum(1 for s in DATASET_SPECS.values() if s.required)
     return {
         "ready": len(missing) == 0,
         "dataset_dir": str(directory.resolve()),
-        "total_required": len(DATASET_SPECS),
-        "present_count": len(DATASET_SPECS) - len(missing),
+        "total_required": required_total,
+        "present_count": required_total - len(missing),
         "missing_datasets": missing,
         "datasets": datasets_info,
     }
@@ -192,7 +198,11 @@ def load_raw_datasets(dataset_dir: str | Path) -> dict[str, pd.DataFrame]:
     raw_tables: dict[str, pd.DataFrame] = {}
     for key, spec in DATASET_SPECS.items():
         file_path = resolve_dataset_file(directory, spec)
-        assert file_path is not None
+        if file_path is None:
+            if not spec.required:
+                raw_tables[key] = pd.DataFrame(columns=list(spec.required_columns))
+                continue
+            raise DatasetNotReadyError(f"Missing required dataset: {key}", missing_datasets=[key])
         df = pd.read_csv(file_path, low_memory=False)
         missing_cols = [c for c in spec.required_columns if c not in df.columns]
         if missing_cols:

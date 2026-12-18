@@ -148,7 +148,7 @@ def test_missing_dataset_returns_not_ready(tmp_path: Path) -> None:
     status = inspect_dataset_directory(tmp_path / "dataset")
     assert status["ready"] is False
     assert status["present_count"] == 0
-    assert len(status["missing_datasets"]) == 8
+    assert len(status["missing_datasets"]) == 7
 
 
 def test_end_to_end_pipeline_analytics_ml_db_and_reports(tmp_path: Path) -> None:

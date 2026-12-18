@@ -54,7 +54,7 @@ def generate_markdown_report(
         f"- **On-Time Delivery Rate:** {m1.get('on_time_delivery_pct', 0):.2f}%",
         f"- **Order Cancellation Rate:** {m1.get('order_cancellation_pct', 0):.2f}%",
         f"- **Average Actual Delivery Time:** {m2.get('avg_shipping_duration_days', 0):.2f} days (Estimated: {m2.get('avg_estimated_days', 0):.2f} days)",
-        f"- **Total Freight Cost:** R$ {m3.get('total_freight_cost', 0):,.2f} (Avg: R$ {m3.get('avg_shipping_cost', 0):.2f})",
+        f"- **Total Freight Cost:** ₹{m3.get('total_freight_cost', 0):,.2f} (Avg: ₹{m3.get('avg_shipping_cost', 0):.2f})",
         f"- **Average Customer Review Score:** {m4.get('avg_review_score', 0):.2f} / 5.0",
         f"- **Late Delivery Satisfaction Impact:** On-time avg score **{late_impact.get('on_time_avg_score', 0):.2f}** vs. Late avg score **{late_impact.get('late_avg_score', 0):.2f}** (Drop: **{late_impact.get('score_drop', 0):.2f}**, Mann-Whitney p-value: `{late_impact.get('p_value')}`)",
         "",
@@ -141,7 +141,7 @@ def generate_pdf_report(
     bullet(f"Total Orders: {m1.get('total_orders', 0):,} | Delivered: {m1.get('total_delivered_orders', 0):,} | Delayed: {m1.get('total_delayed_orders', 0):,}")
     bullet(f"On-Time Delivery Rate: {m1.get('on_time_delivery_pct', 0):.2f}% | Cancellation Rate: {m1.get('order_cancellation_pct', 0):.2f}%")
     bullet(f"Avg Actual Delivery Time: {m2.get('avg_shipping_duration_days', 0):.2f} days (Estimated: {m2.get('avg_estimated_days', 0):.2f} days)")
-    bullet(f"Total Freight Cost: R$ {m3.get('total_freight_cost', 0):,.2f} | Avg Freight: R$ {m3.get('avg_shipping_cost', 0):.2f}")
+    bullet(f"Total Freight Cost: Rs. {m3.get('total_freight_cost', 0):,.2f} | Avg Freight: Rs. {m3.get('avg_shipping_cost', 0):.2f}")
     bullet(f"Average Review Score: {m4.get('avg_review_score', 0):.2f} / 5.0")
 
     section("2. Data Cleaning Summary")

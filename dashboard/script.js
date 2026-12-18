@@ -3,7 +3,7 @@
 const PAGE_META = {
   overview: ["Overview Dashboard", "Real-time e-commerce fulfilment, logistics SLA, and predictive analytics"],
   delivery: ["Delivery Performance", "Estimated vs. actual duration, timeliness buckets, and regional SLAs"],
-  shipping: ["Shipping Cost Analysis", "Freight spend by product category, seller, and Brazilian macro-region"],
+  shipping: ["Shipping Cost Analysis", "Freight spend in INR (₹) by product category, seller, and Tamil Nadu region"],
   satisfaction: ["Customer Satisfaction", "Review score distribution and statistical impact of late deliveries"],
   sellers: ["Seller Performance", "Seller-wise processing time, delay rates, and composite ranking"],
   geography: ["Geographical Analysis", "State & city delivery performance and delay intensity heatmap"],
@@ -31,11 +31,11 @@ function renderChart(id, config) {
 }
 
 function fmtNum(val) {
-  return Number(val || 0).toLocaleString("en-US");
+  return Number(val || 0).toLocaleString("en-IN");
 }
 
 function fmtCurrency(val) {
-  return "R$ " + Number(val || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return "\u20B9 " + Number(val || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function getFilterQueryString() {
@@ -89,6 +89,12 @@ async function fetchStatus() {
 
   // Update Dataset Management tab
   document.getElementById("dbBackendText").textContent = data.database?.backend || "not_run";
+  const fb = data.firebase || {};
+  document.getElementById("firebaseStatusText").textContent = fb.synced
+    ? `Connected & Synced (${fb.database_url})`
+    : fb.error
+      ? `Configured (Sync note: ${fb.error})`
+      : `Configured (${fb.database_url || "Firebase RTDB"})`;
   document.getElementById("mlReadyText").textContent = data.ml_ready ? "Trained & Ready" : "Not Trained";
   document.getElementById("datasetDirText").textContent = ds.dataset_dir || "--";
 
@@ -125,24 +131,24 @@ async function fetchStatus() {
   return data;
 }
 
-async function loadFilterOptions() {
+async function loadFilterOptions(forceReset = false) {
   const res = await fetch("/api/filters");
   if (!res.ok) return;
   const opts = await res.json();
 
   const startEl = document.getElementById("filterStartDate");
   const endEl = document.getElementById("filterEndDate");
-  if (opts.min_date && !startEl.value) startEl.value = opts.min_date;
-  if (opts.max_date && !endEl.value) endEl.value = opts.max_date;
+  if (opts.min_date && (forceReset || !startEl.value)) startEl.value = opts.min_date;
+  if (opts.max_date && (forceReset || !endEl.value)) endEl.value = opts.max_date;
 
   const populate = (id, items, labelAll) => {
     const el = document.getElementById(id);
-    const current = el.value;
+    const current = forceReset ? "ALL" : el.value;
     el.innerHTML = `<option value="ALL">${labelAll}</option>` + items.map((v) => `<option value="${v}">${v}</option>`).join("");
     if (items.includes(current)) el.value = current;
   };
 
-  populate("filterState", opts.states || [], "All States");
+  populate("filterState", opts.states || [], "All Districts");
   populate("filterCity", opts.cities || [], "All Cities");
   populate("filterCategory", opts.categories || [], "All Categories");
   populate("filterSeller", opts.sellers || [], "All Sellers");
@@ -221,7 +227,7 @@ function renderModule1AndOverview(data) {
     type: "bar",
     data: {
       labels: cats.map((c) => c.category),
-      datasets: [{ label: "Total Freight (R$)", data: cats.map((c) => c.total_freight), backgroundColor: "#1e355e" }],
+      datasets: [{ label: "Total Freight (\u20B9)", data: cats.map((c) => c.total_freight), backgroundColor: "#1e355e" }],
     },
     options: { indexAxis: "y", responsive: true, maintainAspectRatio: false },
   });
@@ -270,7 +276,7 @@ function renderModule3Shipping(m3) {
     type: "bar",
     data: {
       labels: cats.map((c) => c.category),
-      datasets: [{ label: "Total Freight (R$)", data: cats.map((c) => c.total_freight), backgroundColor: "#2563eb" }],
+      datasets: [{ label: "Total Freight (\u20B9)", data: cats.map((c) => c.total_freight), backgroundColor: "#2563eb" }],
     },
     options: { indexAxis: "y", responsive: true, maintainAspectRatio: false },
   });
@@ -281,8 +287,8 @@ function renderModule3Shipping(m3) {
     data: {
       labels: regs.map((r) => r.region),
       datasets: [
-        { label: "Total Freight (R$)", data: regs.map((r) => r.total_freight), backgroundColor: "#0c172c" },
-        { label: "Avg Freight (R$)", data: regs.map((r) => r.avg_freight), backgroundColor: "#0ea5e9" },
+        { label: "Total Freight (\u20B9)", data: regs.map((r) => r.total_freight), backgroundColor: "#0c172c" },
+        { label: "Avg Freight (\u20B9)", data: regs.map((r) => r.avg_freight), backgroundColor: "#0ea5e9" },
       ],
     },
     options: { responsive: true, maintainAspectRatio: false },
@@ -517,6 +523,10 @@ async function handlePredictionSubmit(e) {
   document.getElementById("predFactorsList").innerHTML = (data.key_factors || [])
     .map((f) => `<li>${f}</li>`)
     .join("");
+
+  if (window.firebaseClient) {
+    window.firebaseClient.logPrediction(payload, data);
+  }
 }
 
 async function uploadSelectedFiles() {
@@ -552,13 +562,13 @@ async function runFullPipeline() {
     return;
   }
   feedback.textContent = `Pipeline complete! Processed ${fmtNum(data.rows_processed)} orders. Best ML model: ${data.best_model}.`;
-  await initializeDashboardData();
+  await initializeDashboardData(true);
 }
 
-async function initializeDashboardData() {
+async function initializeDashboardData(forceReset = false) {
   const status = await fetchStatus();
   if (status.dataset?.ready) {
-    await loadFilterOptions();
+    await loadFilterOptions(forceReset);
     await loadAnalytics();
     await loadMlMetrics();
   }
@@ -593,7 +603,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const dropzone = document.getElementById("uploadDropzone");
   const fileInput = document.getElementById("csvFileInput");
-  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("click", (e) => {
+    if (e.target !== fileInput) fileInput.click();
+  });
   fileInput.addEventListener("change", (e) => {
     selectedFiles = Array.from(e.target.files || []);
     document.getElementById("uploadFeedback").textContent = `${selectedFiles.length} file(s) selected.`;
@@ -612,6 +624,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("uploadFilesBtn").addEventListener("click", uploadSelectedFiles);
   document.getElementById("runPipelineBtn").addEventListener("click", runFullPipeline);
+  document.getElementById("clearDatasetBtn").addEventListener("click", async () => {
+    const feedback = document.getElementById("uploadFeedback");
+    feedback.textContent = "Clearing existing dataset...";
+    await fetch("/api/dataset/clear", { method: "POST" });
+    selectedFiles = [];
+    document.getElementById("csvFileInput").value = "";
+    document.getElementById("filterStartDate").value = "";
+    document.getElementById("filterEndDate").value = "";
+    feedback.textContent = "Dataset cleared. Upload your 8 CSV files to analyze.";
+    await fetchStatus();
+  });
+  document.getElementById("syncFirebaseBtn").addEventListener("click", async () => {
+    const fbEl = document.getElementById("firebaseStatusText");
+    fbEl.textContent = "Syncing to Firebase...";
+    const res = await fetch("/api/firebase/sync", { method: "POST" });
+    const fb = await res.json();
+    if (fb.synced) {
+      fbEl.textContent = `Connected & Synced (${fb.database_url})`;
+    } else if (window.firebaseClient) {
+      const anRes = await fetch("/api/analytics");
+      if (anRes.ok) {
+        const an = await anRes.json();
+        const webRes = await window.firebaseClient.syncSnapshot({ kpis: an.module1_overall });
+        fbEl.textContent = webRes.ok ? "Synced via Web SDK!" : `Sync error: ${webRes.error || fb.error}`;
+        return;
+      }
+      fbEl.textContent = `Sync error: ${fb.error || "Unknown"}`;
+    }
+  });
 
   document.getElementById("quickExportCsvBtn").addEventListener("click", () => triggerExport("csv"));
   document.getElementById("quickExportPdfBtn").addEventListener("click", () => triggerExport("pdf"));

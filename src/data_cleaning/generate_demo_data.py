@@ -1,4 +1,4 @@
-"""Generate a realistic Olist-schema demo dataset into dataset/ when explicitly requested."""
+"""Generate a realistic Tamil Nadu (India) e-commerce demo dataset in Olist CSV schema."""
 
 from __future__ import annotations
 
@@ -7,45 +7,46 @@ import numpy as np
 import pandas as pd
 
 
-STATE_INFO: list[tuple[str, str, str, float, float]] = [
-    ("SP", "Sao Paulo", "01001", -23.5505, -46.6333),
-    ("RJ", "Rio de Janeiro", "20010", -22.9068, -43.1729),
-    ("MG", "Belo Horizonte", "30110", -19.9167, -43.9345),
-    ("ES", "Vitoria", "29010", -20.3155, -40.3128),
-    ("PR", "Curitiba", "80010", -25.4284, -49.2733),
-    ("SC", "Florianopolis", "88010", -27.5954, -48.5480),
-    ("RS", "Porto Alegre", "90010", -30.0346, -51.2177),
-    ("BA", "Salvador", "40010", -12.9714, -38.5014),
-    ("PE", "Recife", "50010", -8.0476, -34.8770),
-    ("CE", "Fortaleza", "60010", -3.7172, -38.5433),
-    ("DF", "Brasilia", "70040", -15.7975, -47.8919),
-    ("GO", "Goiania", "74010", -16.6869, -49.2648),
-    ("MT", "Cuiaba", "78005", -15.6014, -56.0979),
-    ("PA", "Belem", "66010", -1.4558, -48.4902),
-    ("AM", "Manaus", "69005", -3.1190, -60.0217),
+# Tamil Nadu districts: (code, city/district, PIN prefix, lat, lng)
+TAMIL_NADU_LOCATIONS: list[tuple[str, str, str, float, float]] = [
+    ("CHN", "Chennai", "60001", 13.0827, 80.2707),
+    ("CBE", "Coimbatore", "64101", 11.0168, 76.9558),
+    ("MDU", "Madurai", "62501", 9.9252, 78.1198),
+    ("TRY", "Tiruchirappalli", "62001", 10.7905, 78.7047),
+    ("SLM", "Salem", "63601", 11.6643, 78.1460),
+    ("TIN", "Tirunelveli", "62701", 8.7139, 77.7567),
+    ("ERD", "Erode", "63801", 11.3410, 77.7172),
+    ("VLR", "Vellore", "63201", 12.9165, 79.1325),
+    ("THJ", "Thanjavur", "61301", 10.7870, 79.1378),
+    ("TUT", "Thoothukudi", "62801", 8.7642, 78.1348),
+    ("DGL", "Dindigul", "62401", 10.3624, 77.9695),
+    ("KCH", "Kanchipuram", "63150", 12.8342, 79.7036),
+    ("TUP", "Tiruppur", "64160", 11.1085, 77.3411),
+    ("NGL", "Nagercoil", "62901", 8.1833, 77.4119),
+    ("HOS", "Hosur", "63510", 12.7409, 77.8253),
 ]
 
+# Categories with base price in INR (₹) and base weight in grams
 CATEGORIES: list[tuple[str, float, float]] = [
-    ("bed_bath_table", 85.0, 1400.0),
-    ("health_beauty", 110.0, 650.0),
-    ("sports_leisure", 130.0, 1900.0),
-    ("furniture_decor", 160.0, 4200.0),
-    ("computers_accessories", 220.0, 1200.0),
-    ("housewares", 95.0, 2100.0),
-    ("watches_gifts", 260.0, 450.0),
-    ("telephony", 180.0, 400.0),
-    ("auto", 145.0, 2600.0),
-    ("toys", 75.0, 950.0),
+    ("textiles_silk_sarees", 2450.0, 850.0),
+    ("electronics_accessories", 1850.0, 650.0),
+    ("home_kitchen", 1150.0, 1800.0),
+    ("furniture_decor", 4200.0, 4500.0),
+    ("health_ayurveda", 780.0, 550.0),
+    ("sports_fitness", 1450.0, 1900.0),
+    ("watches_gifts", 2200.0, 450.0),
+    ("mobile_telephony", 3100.0, 400.0),
+    ("auto_spares", 1650.0, 2600.0),
+    ("books_stationery", 520.0, 750.0),
 ]
 
 
 def generate_demo_olist_dataset(dataset_dir: str | Path, n_orders: int = 1200, seed: int = 42) -> Path:
-    """Create 8 Olist-compatible CSV files with realistic Brazilian logistics patterns."""
+    """Create 8 Olist-schema CSV files populated with Tamil Nadu districts and INR pricing."""
     rng = np.random.default_rng(seed)
     out_dir = Path(dataset_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Geolocation
     geo_rows = [
         {
             "geolocation_zip_code_prefix": zip_p,
@@ -54,16 +55,16 @@ def generate_demo_olist_dataset(dataset_dir: str | Path, n_orders: int = 1200, s
             "geolocation_city": city,
             "geolocation_state": st,
         }
-        for st, city, zip_p, lat, lng in STATE_INFO
+        for st, city, zip_p, lat, lng in TAMIL_NADU_LOCATIONS
     ]
 
-    # Sellers (concentrated in Southeast/South, like Olist)
-    seller_weights = np.array([0.35, 0.14, 0.12, 0.04, 0.10, 0.07, 0.07, 0.03, 0.02, 0.02, 0.02, 0.01, 0.005, 0.003, 0.002])
+    # Sellers concentrated in major TN commercial hubs (Chennai, Coimbatore, Tiruppur, Madurai, Salem)
+    seller_weights = np.array([0.32, 0.18, 0.10, 0.07, 0.07, 0.03, 0.05, 0.03, 0.02, 0.02, 0.02, 0.02, 0.04, 0.01, 0.02])
     seller_weights /= seller_weights.sum()
     sellers = []
     for i in range(35):
-        idx = int(rng.choice(len(STATE_INFO), p=seller_weights))
-        st, city, zip_p, _, _ = STATE_INFO[idx]
+        idx = int(rng.choice(len(TAMIL_NADU_LOCATIONS), p=seller_weights))
+        st, city, zip_p, _, _ = TAMIL_NADU_LOCATIONS[idx]
         sellers.append({
             "seller_id": f"sel_{i:04d}_{st.lower()}",
             "seller_zip_code_prefix": zip_p,
@@ -71,10 +72,9 @@ def generate_demo_olist_dataset(dataset_dir: str | Path, n_orders: int = 1200, s
             "seller_state": st,
         })
 
-    # Products
     products = []
     for i in range(60):
-        cat, base_price, base_weight = CATEGORIES[i % len(CATEGORIES)]
+        cat, _, base_weight = CATEGORIES[i % len(CATEGORIES)]
         products.append({
             "product_id": f"prod_{i:04d}",
             "product_category_name": cat,
@@ -87,17 +87,17 @@ def generate_demo_olist_dataset(dataset_dir: str | Path, n_orders: int = 1200, s
             "product_width_cm": round(float(rng.uniform(12, 42)), 1),
         })
 
-    cust_weights = np.array([0.30, 0.14, 0.11, 0.04, 0.07, 0.05, 0.06, 0.05, 0.04, 0.03, 0.03, 0.03, 0.02, 0.015, 0.015])
+    cust_weights = np.array([0.26, 0.14, 0.11, 0.08, 0.07, 0.05, 0.05, 0.05, 0.04, 0.03, 0.03, 0.03, 0.03, 0.015, 0.015])
     cust_weights /= cust_weights.sum()
 
     customers, orders, order_items, payments, reviews = [], [], [], [], []
-    start_date = pd.Timestamp("2023-06-01")
-    payment_types = ["credit_card", "boleto", "voucher", "debit_card"]
-    pay_weights = [0.72, 0.19, 0.05, 0.04]
+    start_date = pd.Timestamp("2024-01-01")
+    payment_types = ["upi", "credit_card", "cod", "debit_card"]
+    pay_weights = [0.46, 0.24, 0.20, 0.10]
 
     for i in range(n_orders):
-        c_idx = int(rng.choice(len(STATE_INFO), p=cust_weights))
-        c_st, c_city, c_zip, c_lat, c_lng = STATE_INFO[c_idx]
+        c_idx = int(rng.choice(len(TAMIL_NADU_LOCATIONS), p=cust_weights))
+        c_st, c_city, c_zip, c_lat, c_lng = TAMIL_NADU_LOCATIONS[c_idx]
         cid = f"cust_{i:05d}"
         oid = f"ord_{i:05d}"
         customers.append({
@@ -109,35 +109,34 @@ def generate_demo_olist_dataset(dataset_dir: str | Path, n_orders: int = 1200, s
         })
 
         seller = sellers[int(rng.integers(0, len(sellers)))]
-        s_info = next(s for s in STATE_INFO if s[0] == seller["seller_state"])
+        s_info = next(s for s in TAMIL_NADU_LOCATIONS if s[0] == seller["seller_state"])
         dist_approx = float(np.hypot(c_lat - s_info[3], c_lng - s_info[4]) * 111.0)
-        same_state = c_st == seller["seller_state"]
+        same_district = c_st == seller["seller_state"]
 
         prod = products[int(rng.integers(0, len(products)))]
         cat_base_price = next(c[1] for c in CATEGORIES if c[0] == prod["product_category_name"])
         item_count = int(rng.choice([1, 1, 1, 2, 3]))
         unit_price = round(float(cat_base_price * rng.uniform(0.7, 1.5)), 2)
-        freight = round(float(10.0 + dist_approx * 0.018 + (prod["product_weight_g"] / 1000.0) * 3.8 + rng.uniform(0, 8)), 2)
+        freight = round(float(45.0 + dist_approx * 0.14 + (prod["product_weight_g"] / 1000.0) * 22.0 + rng.uniform(0, 35)), 2)
 
         purchase_ts = start_date + pd.Timedelta(
             days=int(rng.integers(0, 365)),
             hours=int(rng.integers(0, 24)),
             minutes=int(rng.integers(0, 60)),
         )
-        approval_hrs = float(rng.exponential(4.0))
+        approval_hrs = float(rng.exponential(2.5))
         approved_ts = purchase_ts + pd.Timedelta(hours=approval_hrs)
-        ship_limit_days = float(rng.choice([3, 4, 5, 6]))
-        est_days = float(max(6, round(7 + dist_approx / 170.0 + rng.normal(2.5, 2.0))))
+        ship_limit_days = float(rng.choice([2, 3, 4]))
+        est_days = float(max(3, round(3 + dist_approx / 110.0 + rng.normal(1.5, 1.0))))
         est_ts = purchase_ts + pd.Timedelta(days=est_days)
 
-        # Realistic late risk driven by distance, weight, interstate, and tight estimate
         risk_logit = (
-            -2.4
-            + (0.0012 * dist_approx)
-            + (0.55 if not same_state else -0.35)
+            -2.3
+            + (0.0028 * dist_approx)
+            + (0.50 if not same_district else -0.45)
             + (0.45 if prod["product_weight_g"] > 2500 else 0.0)
-            + (0.65 if est_days < 10 else 0.0)
-            + (0.25 if purchase_ts.month in (11, 12) else 0.0)
+            + (0.65 if est_days < 5 else 0.0)
+            + (0.30 if purchase_ts.month in (10, 11) else 0.0)
         )
         late_prob = 1.0 / (1.0 + np.exp(-risk_logit))
 
@@ -149,15 +148,15 @@ def generate_demo_olist_dataset(dataset_dir: str | Path, n_orders: int = 1200, s
         else:
             status = "delivered"
             is_late = rng.random() < late_prob
-            proc_days = float(max(0.5, rng.normal(3.6 if is_late else 1.8, 0.9)))
+            proc_days = float(max(0.4, rng.normal(2.6 if is_late else 1.2, 0.7)))
             carrier_ts = approved_ts + pd.Timedelta(days=proc_days)
             if is_late:
-                delay = float(max(0.8, rng.exponential(4.2)))
+                delay = float(max(0.6, rng.exponential(2.5)))
                 actual_days = est_days + delay
                 review_score = int(rng.choice([1, 1, 2, 2, 3, 4], p=[0.36, 0.14, 0.22, 0.12, 0.10, 0.06]))
             else:
-                margin = float(max(0.2, rng.normal(3.5, 2.0)))
-                actual_days = max(2.0, est_days - margin)
+                margin = float(max(0.2, rng.normal(1.8, 1.0)))
+                actual_days = max(1.0, est_days - margin)
                 review_score = int(rng.choice([3, 4, 5, 5, 5], p=[0.06, 0.24, 0.25, 0.25, 0.20]))
             delivered_ts = purchase_ts + pd.Timedelta(days=actual_days)
 
@@ -189,7 +188,7 @@ def generate_demo_olist_dataset(dataset_dir: str | Path, n_orders: int = 1200, s
             "order_id": oid,
             "payment_sequential": 1,
             "payment_type": p_type,
-            "payment_installments": int(rng.choice([1, 2, 3, 4, 6, 10])) if p_type == "credit_card" else 1,
+            "payment_installments": int(rng.choice([1, 2, 3, 6])) if p_type == "credit_card" else 1,
             "payment_value": total_val,
         })
 
@@ -201,7 +200,7 @@ def generate_demo_olist_dataset(dataset_dir: str | Path, n_orders: int = 1200, s
             "review_comment_title": "",
             "review_comment_message": "",
             "review_creation_date": rev_ts.strftime("%Y-%m-%d %H:%M:%S"),
-            "review_answer_timestamp": (rev_ts + pd.Timedelta(hours=18)).strftime("%Y-%m-%d %H:%M:%S"),
+            "review_answer_timestamp": (rev_ts + pd.Timedelta(hours=12)).strftime("%Y-%m-%d %H:%M:%S"),
         })
 
     pd.DataFrame(orders).to_csv(out_dir / "orders_dataset.csv", index=False)
@@ -218,4 +217,4 @@ def generate_demo_olist_dataset(dataset_dir: str | Path, n_orders: int = 1200, s
 if __name__ == "__main__":
     dest = Path(__file__).resolve().parents[2] / "dataset"
     generate_demo_olist_dataset(dest, n_orders=1200)
-    print(f"Demo Olist dataset (1,200 orders, 8 CSVs) created in {dest}")
+    print(f"Tamil Nadu demo dataset (1,200 orders, 8 CSVs) created in {dest}")

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Olist Fulfilment &amp; Delivery Performance Analytics</title>
+  <title>Tamil Nadu E-Commerce Fulfilment &amp; Delivery Performance Analytics</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,9 +15,9 @@
     <!-- Sidebar Navigation -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-badge">OL</div>
+        <div class="brand-badge">TN</div>
         <div>
-          <h1>Olist Logistics</h1>
+          <h1>TN Logistics</h1>
           <p>Fulfilment Intelligence</p>
         </div>
       </div>
@@ -88,11 +88,11 @@
           <input type="date" id="filterEndDate" />
         </div>
         <div class="filter-group">
-          <label for="filterState">Customer State</label>
-          <select id="filterState"><option value="ALL">All States</option></select>
+          <label for="filterState">District Code</label>
+          <select id="filterState"><option value="ALL">All Districts</option></select>
         </div>
         <div class="filter-group">
-          <label for="filterCity">Customer City</label>
+          <label for="filterCity">City / Town</label>
           <select id="filterCity"><option value="ALL">All Cities</option></select>
         </div>
         <div class="filter-group">
@@ -148,8 +148,8 @@
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Total Freight Cost</span>
-            <strong class="kpi-value" id="kpiTotalFreight">R$ --</strong>
-            <span class="kpi-sub" id="kpiAvgFreight">Avg: R$ --</span>
+            <strong class="kpi-value" id="kpiTotalFreight">&#8377; --</strong>
+            <span class="kpi-sub" id="kpiAvgFreight">Avg: &#8377; --</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Avg Review Score</span>
@@ -248,11 +248,11 @@
         <div class="kpi-grid kpi-grid-3">
           <div class="kpi-card">
             <span class="kpi-label">Total Freight Cost</span>
-            <strong class="kpi-value" id="shipTotalFreight">R$ --</strong>
+            <strong class="kpi-value" id="shipTotalFreight">&#8377; --</strong>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Average Shipping Cost</span>
-            <strong class="kpi-value" id="shipAvgFreight">R$ --</strong>
+            <strong class="kpi-value" id="shipAvgFreight">&#8377; --</strong>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Avg Freight-to-Price Ratio</span>
@@ -266,7 +266,7 @@
             <div class="chart-wrap tall"><canvas id="chartShippingCategory"></canvas></div>
           </div>
           <div class="card">
-            <div class="card-header"><h3>Shipping Cost by Brazilian Region</h3></div>
+            <div class="card-header"><h3>Shipping Cost by Tamil Nadu Region</h3></div>
             <div class="chart-wrap tall"><canvas id="chartShippingRegion"></canvas></div>
           </div>
         </div>
@@ -276,7 +276,7 @@
           <div class="table-wrap">
             <table id="tableShippingSellers">
               <thead>
-                <tr><th>Seller ID</th><th>State</th><th>Orders</th><th>Total Freight (R$)</th><th>Avg Freight (R$)</th></tr>
+                <tr><th>Seller ID</th><th>District</th><th>Orders</th><th>Total Freight (&#8377;)</th><th>Avg Freight (&#8377;)</th></tr>
               </thead>
               <tbody></tbody>
             </table>
@@ -435,31 +435,31 @@
                   <input type="number" step="50" id="predWeight" value="1200" required />
                 </div>
                 <div class="form-field">
-                  <label for="predPrice">Order Price (R$)</label>
-                  <input type="number" step="1" id="predPrice" value="150" required />
+                  <label for="predPrice">Order Price (&#8377;)</label>
+                  <input type="number" step="10" id="predPrice" value="1250" required />
                 </div>
                 <div class="form-field">
-                  <label for="predFreight">Freight Cost (R$)</label>
-                  <input type="number" step="1" id="predFreight" value="25" required />
+                  <label for="predFreight">Freight Cost (&#8377;)</label>
+                  <input type="number" step="5" id="predFreight" value="95" required />
                 </div>
                 <div class="form-field">
-                  <label for="predCustomerState">Customer State</label>
-                  <input type="text" maxlength="2" id="predCustomerState" value="RJ" required />
+                  <label for="predCustomerState">Customer District</label>
+                  <input type="text" maxlength="4" id="predCustomerState" value="MDU" required />
                 </div>
                 <div class="form-field">
-                  <label for="predSellerState">Seller State</label>
-                  <input type="text" maxlength="2" id="predSellerState" value="SP" required />
+                  <label for="predSellerState">Seller District</label>
+                  <input type="text" maxlength="4" id="predSellerState" value="CHN" required />
                 </div>
                 <div class="form-field">
                   <label for="predCategory">Product Category</label>
-                  <input type="text" id="predCategory" value="bed_bath_table" required />
+                  <input type="text" id="predCategory" value="textiles_silk_sarees" required />
                 </div>
                 <div class="form-field">
                   <label for="predPaymentType">Payment Type</label>
                   <select id="predPaymentType">
+                    <option value="upi">upi</option>
                     <option value="credit_card">credit_card</option>
-                    <option value="boleto">boleto</option>
-                    <option value="voucher">voucher</option>
+                    <option value="cod">cod</option>
                     <option value="debit_card">debit_card</option>
                   </select>
                 </div>
@@ -539,6 +539,7 @@
             <div class="upload-actions">
               <button class="btn btn-primary" id="uploadFilesBtn">Upload Selected Files</button>
               <button class="btn btn-outline" id="runPipelineBtn">Run Full Pipeline &amp; Train ML</button>
+              <button class="btn btn-ghost" id="clearDatasetBtn">Clear Dataset</button>
             </div>
             <div class="upload-feedback" id="uploadFeedback"></div>
           </div>
@@ -547,8 +548,12 @@
             <div class="card-header"><h3>Database &amp; Pipeline Status</h3></div>
             <div class="status-details" id="dbStatusBox">
               <p><strong>Database Backend:</strong> <span id="dbBackendText">--</span></p>
+              <p><strong>Firebase RTDB:</strong> <span id="firebaseStatusText">--</span></p>
               <p><strong>ML Models Trained:</strong> <span id="mlReadyText">--</span></p>
               <p><strong>Dataset Directory:</strong> <code id="datasetDirText">--</code></p>
+              <div style="margin: 10px 0;">
+                <button class="btn btn-outline" id="syncFirebaseBtn">Sync Snapshot to Firebase</button>
+              </div>
             </div>
             <div class="table-wrap">
               <table id="tableCleaningSummary">
@@ -604,6 +609,7 @@
     </main>
   </div>
 
+  <script type="module" src="firebase-init.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

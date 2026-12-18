@@ -13,13 +13,11 @@ import pandas as pd
 import seaborn as sns
 from scipy import stats
 
-BRAZIL_REGIONS: dict[str, str] = {
-    "SP": "Southeast", "RJ": "Southeast", "MG": "Southeast", "ES": "Southeast",
-    "PR": "South", "SC": "South", "RS": "South",
-    "BA": "Northeast", "PE": "Northeast", "CE": "Northeast", "MA": "Northeast",
-    "PB": "Northeast", "RN": "Northeast", "AL": "Northeast", "SE": "Northeast", "PI": "Northeast",
-    "DF": "Center-West", "GO": "Center-West", "MT": "Center-West", "MS": "Center-West",
-    "PA": "North", "AM": "North", "RO": "North", "TO": "North", "AC": "North", "AP": "North", "RR": "North",
+TAMIL_NADU_REGIONS: dict[str, str] = {
+    "CHN": "Northern TN", "KCH": "Northern TN", "VLR": "Northern TN", "HOS": "Northern TN",
+    "CBE": "Western TN (Kongu)", "TUP": "Western TN (Kongu)", "ERD": "Western TN (Kongu)", "SLM": "Western TN (Kongu)",
+    "TRY": "Central TN (Cauvery)", "THJ": "Central TN (Cauvery)", "DGL": "Central TN (Cauvery)",
+    "MDU": "Southern TN", "TIN": "Southern TN", "TUT": "Southern TN", "NGL": "Southern TN",
 }
 
 
@@ -240,7 +238,7 @@ def compute_module3_shipping_cost(df: pd.DataFrame) -> dict[str, Any]:
         }
 
     work = df.copy()
-    work["region"] = work["customer_state"].map(BRAZIL_REGIONS).fillna("Other")
+    work["region"] = work["customer_state"].map(TAMIL_NADU_REGIONS).fillna("Other")
 
     by_cat_df = (
         work.groupby("product_category_name", as_index=False)
@@ -484,7 +482,7 @@ def compute_module6_geography(df: pd.DataFrame) -> dict[str, Any]:
             "delay_heatmap": {"months": [], "states": [], "matrix": []},
         }
 
-    delivered["region"] = delivered["customer_state"].map(BRAZIL_REGIONS).fillna("Other")
+    delivered["region"] = delivered["customer_state"].map(TAMIL_NADU_REGIONS).fillna("Other")
     state_df = (
         delivered.groupby(["customer_state", "region"], as_index=False)
         .agg(

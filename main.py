@@ -27,6 +27,7 @@ from src.data_cleaning.cleaner import (
     load_raw_datasets,
 )
 from src.database.db_manager import DatabaseManager
+from src.database.firebase_manager import FirebaseManager
 from src.feature_engineering.features import build_order_master_table
 from src.machine_learning.predictor import (
     load_ml_metrics,
@@ -51,6 +52,8 @@ class PipelineState:
         self.master_df = None
         self.cleaning_summary: dict[str, Any] = {}
         self.db_status: dict[str, Any] = {"backend": "not_run", "tables": {}}
+        self.firebase_manager = FirebaseManager()
+        self.firebase_status: dict[str, Any] = self.firebase_manager.last_status
         self.ml_results: dict[str, Any] | None = load_ml_metrics(self.models_dir)
         self.last_error: str | None = None
 
@@ -86,12 +89,16 @@ class PipelineState:
             self.cleaning_summary = cleaning_summary
             self.db_status = db_status
             self.ml_results = ml_results
+            self.firebase_status = self.firebase_manager.sync_analytics_snapshot(
+                analytics, cleaning_summary, ml_results
+            )
 
             return {
                 "status": "ok",
                 "rows_processed": int(len(master)),
                 "cleaning_summary": cleaning_summary,
                 "database": db_status,
+                "firebase": self.firebase_status,
                 "best_model": ml_results.get("best_model"),
             }
 
@@ -151,6 +158,7 @@ def create_app(base_dir: Path | None = None) -> Flask:
                 "pipeline_processed": pipeline_ready,
                 "cleaning_summary": state.cleaning_summary,
                 "database": state.db_status,
+                "firebase": state.firebase_status,
                 "ml_ready": state.ml_results is not None,
                 "last_error": state.last_error,
             }
@@ -174,6 +182,13 @@ def create_app(base_dir: Path | None = None) -> Flask:
             if fname not in allowed:
                 rejected.append(fname)
                 continue
+            # Remove any other accepted filename variant for the same dataset key
+            for spec in DATASET_SPECS.values():
+                if fname in spec.accepted_filenames:
+                    for old_name in spec.accepted_filenames:
+                        old_path = state.dataset_dir / old_name
+                        if old_path.is_file() and old_path.name != fname:
+                            old_path.unlink()
             dest = state.dataset_dir / fname
             f.save(dest)
             saved.append(fname)
@@ -194,6 +209,18 @@ def create_app(base_dir: Path | None = None) -> Flask:
                 "dataset": inspection,
             }
         )
+
+    @app.route("/api/dataset/clear", methods=["POST"])
+    def api_dataset_clear() -> Any:
+        with state.lock:
+            for csv_file in state.dataset_dir.glob("*.csv"):
+                csv_file.unlink()
+            state.master_df = None
+            state.cleaning_summary = {}
+            state.db_status = {"backend": "not_run", "tables": {}}
+            state.ml_results = None
+            state.last_error = None
+        return jsonify({"status": "cleared", "dataset": inspect_dataset_directory(state.dataset_dir)})
 
     @app.route("/api/process", methods=["POST"])
     def api_process() -> Any:
@@ -229,6 +256,17 @@ def create_app(base_dir: Path | None = None) -> Flask:
                 return jsonify({"error": "ML models not trained yet. Upload and process dataset first."}), 400
         return jsonify(state.ml_results)
 
+    @app.route("/api/firebase/sync", methods=["POST"])
+    def api_firebase_sync() -> Any:
+        if not state.ensure_loaded():
+            return jsonify({"error": "Dataset not loaded."}), 400
+        assert state.master_df is not None
+        analytics = run_all_analytics(state.master_df)
+        state.firebase_status = state.firebase_manager.sync_analytics_snapshot(
+            analytics, state.cleaning_summary, state.ml_results
+        )
+        return jsonify(state.firebase_status)
+
     @app.route("/api/predict", methods=["POST"])
     def api_predict() -> Any:
         payload = request.get_json(silent=True) or {}
@@ -236,6 +274,7 @@ def create_app(base_dir: Path | None = None) -> Flask:
             if state.ml_results is None:
                 state.ensure_loaded()
             result = predict_order_risk(payload, state.models_dir)
+            state.firebase_manager.log_prediction(payload, result)
             return jsonify(result)
         except FileNotFoundError as exc:
             return jsonify({"error": str(exc)}), 400
@@ -327,6 +366,11 @@ def main() -> None:
         action="store_true",
         help="Run the full cleaning, DB, ML, and report pipeline and exit",
     )
+    parser.add_argument(
+        "--dev",
+        action="store_true",
+        help="Use Flask development server instead of Waitress production WSGI server",
+    )
     args = parser.parse_args()
 
     if args.run_pipeline:
@@ -336,8 +380,14 @@ def main() -> None:
         return
 
     app = create_app(BASE_DIR)
-    print(f"Starting Olist Analytics Dashboard at http://{args.host}:{args.port}")
-    app.run(host=args.host, port=args.port, debug=False)
+    if args.dev:
+        print(f"Starting Olist Analytics Dashboard (Flask Dev) at http://{args.host}:{args.port}")
+        app.run(host=args.host, port=args.port, debug=False)
+    else:
+        from waitress import serve
+
+        print(f"Starting Olist Analytics Dashboard (Waitress WSGI) at http://{args.host}:{args.port}")
+        serve(app, host=args.host, port=args.port, threads=8)
 
 
 if __name__ == "__main__":
